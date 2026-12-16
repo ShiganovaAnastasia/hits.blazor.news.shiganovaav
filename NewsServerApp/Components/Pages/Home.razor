@@ -1,0 +1,207 @@
+@page "/"
+@rendermode InteractiveServer
+@inject INewsService NewsService
+
+<PageTitle>Агрегатор новостей</PageTitle>
+
+@* ===== Главное ===== *@
+@if (featured.Any() && selectedCategoryId == 0 && selectedSourceId == 0 && string.IsNullOrWhiteSpace(searchText) && !showFavoritesOnly)
+{
+    <section class="mb-5 p-3 rounded-3" style="background-color: #d6ebf7;">
+        <h2 class="mb-3 fw-semibold" style="color: #1a365d;">
+            <span>⭐</span> Главное сейчас
+        </h2>
+        <div class="row g-3">
+            @foreach (var art in featured)
+            {
+                <div class="col-md-4">
+                    <a href="article/@art.Id" class="text-decoration-none d-block position-relative overflow-hidden rounded-3 shadow"
+                       style="height: 220px; background: linear-gradient(135deg, #1a365d, #2b6cb0);">
+                        @if (!string.IsNullOrEmpty(art.ImageUrl))
+                        {
+                            <img src="@art.ImageUrl" alt="@art.Title"
+                                 style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover;"
+                                 loading="lazy" />
+                        }
+                        <div style="position:absolute; inset:0; background: linear-gradient(to top, rgba(15,30,55,0.92) 0%, rgba(15,30,55,0.35) 55%, transparent 100%);"></div>
+                        <div style="position:absolute; bottom:0; left:0; right:0; padding: 1rem 1.15rem; z-index:1;">
+                            <span class="badge @art.Category?.ColorClass mb-2"
+                                  style="font-size: 1.05rem; padding: 0.55em 1.15em; border-radius: 999px;">
+                                @art.Category?.Icon @art.Category?.Name
+                            </span>
+                            <h5 class="text-white mb-1 fw-semibold">@art.Title</h5>
+                            <small class="text-white-50">
+                                @art.Author · ⏱ @art.ReadingTimeMinutes мин · 👁 @art.Views
+                            </small>
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+<h1 class="mb-3 fw-bold d-flex align-items-center gap-2" style="color: #1a365d;">
+    <span>📰</span> Новостная лента
+</h1>
+
+@* ===== Фильтры ===== *@
+<div class="card mb-4 p-3 shadow-sm border-0 bg-white">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-2">
+            <label class="form-label small text-muted">Категория</label>
+            <select class="form-select form-select-sm" @bind="selectedCategoryId" @bind:after="ApplyFilters">
+                <option value="0">Все</option>
+                @foreach (var cat in categories)
+                {
+                    <option value="@cat.Id">@cat.Icon @cat.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small text-muted">Источник</label>
+            <select class="form-select form-select-sm" @bind="selectedSourceId" @bind:after="ApplyFilters">
+                <option value="0">Все</option>
+                @foreach (var src in sources)
+                {
+                    <option value="@src.Id">@src.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small text-muted">Поиск</label>
+            <input type="text" class="form-control form-control-sm" placeholder="Заголовок, автор, текст..."
+                   @bind="searchText" @bind:event="oninput" @bind:after="ApplyFilters" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small text-muted">Сортировка</label>
+            <select class="form-select form-select-sm" @bind="sortBy" @bind:after="ApplyFilters">
+                <option value="date">По дате</option>
+                <option value="popular">По популярности</option>
+                <option value="title">По названию</option>
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button class="btn btn-sm btn-outline-secondary flex-fill" @onclick="ResetFilters">Сбросить</button>
+            <button class="btn btn-sm @(showFavoritesOnly ? "btn-danger" : "btn-outline-danger") flex-fill"
+                    @onclick="ToggleFavoritesView">
+                @(showFavoritesOnly ? "♥ Избранное" : "♡ Избранное")
+            </button>
+        </div>
+    </div>
+</div>
+
+@* ===== Лента ===== *@
+@if (isLoading)
+{
+    <div class="text-center py-5">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Загрузка...</span>
+        </div>
+        <p class="mt-2 text-muted">Загружаем новости...</p>
+    </div>
+}
+else if (articles == null || !articles.Any())
+{
+    <div class="text-center py-5">
+        <div class="mb-3" style="font-size: 3rem;">📭</div>
+        <h5>Ничего не найдено</h5>
+        <p class="text-muted">
+            @if (showFavoritesOnly)
+            {
+                <span>В избранном пока пусто. Нажмите ♡ на карточке новости.</span>
+            }
+            else
+            {
+                <span>Попробуйте изменить фильтры или поисковый запрос.</span>
+            }
+        </p>
+        <button class="btn btn-outline-primary btn-sm" @onclick="ResetFilters">Сбросить фильтры</button>
+    </div>
+}
+else
+{
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <small class="text-muted">Найдено: <strong>@articles.Count()</strong></small>
+    </div>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        @foreach (var article in articles)
+        {
+            <NewsCard Article="article" OnFavoriteChanged="OnFavoriteChanged" />
+        }
+    </div>
+}
+
+@code {
+    private const string DemoUserId = "demo-user";
+
+    private IEnumerable<Article>? articles;
+    private List<Article> featured = [];
+    private IEnumerable<Category> categories = [];
+    private IEnumerable<Source> sources = [];
+    private bool isLoading = true;
+    private bool showFavoritesOnly;
+
+    private int selectedCategoryId;
+    private int selectedSourceId;
+    private string searchText = string.Empty;
+    private string sortBy = "date";
+
+    protected override async Task OnInitializedAsync()
+    {
+        categories = await NewsService.GetAllCategoriesAsync();
+        sources = await NewsService.GetAllSourcesAsync();
+        featured = (await NewsService.GetFeaturedArticlesAsync(3)).ToList();
+        await LoadArticles();
+    }
+
+    private async Task LoadArticles()
+    {
+        isLoading = true;
+        StateHasChanged();
+        await Task.Delay(200);
+
+        if (showFavoritesOnly)
+        {
+            articles = await NewsService.GetFavoritesAsync(DemoUserId);
+        }
+        else
+        {
+            articles = await NewsService.GetFilteredArticlesAsync(
+                selectedCategoryId > 0 ? selectedCategoryId : null,
+                selectedSourceId > 0 ? selectedSourceId : null,
+                searchText,
+                sortBy);
+        }
+
+        isLoading = false;
+    }
+
+    private async Task ApplyFilters()
+    {
+        showFavoritesOnly = false;
+        await LoadArticles();
+    }
+
+    private async Task ResetFilters()
+    {
+        selectedCategoryId = 0;
+        selectedSourceId = 0;
+        searchText = string.Empty;
+        sortBy = "date";
+        showFavoritesOnly = false;
+        await LoadArticles();
+    }
+
+    private async Task ToggleFavoritesView()
+    {
+        showFavoritesOnly = !showFavoritesOnly;
+        await LoadArticles();
+    }
+
+    private async Task OnFavoriteChanged()
+    {
+        if (showFavoritesOnly)
+            await LoadArticles();
+    }
+}

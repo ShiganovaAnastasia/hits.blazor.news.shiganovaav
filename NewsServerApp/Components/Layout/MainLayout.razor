@@ -1,0 +1,24 @@
+@inherits LayoutComponentBase
+
+<div class="page" style="background-color: #e8f4fc;">
+    <div class="sidebar">
+        <NavMenu />
+    </div>
+
+    <main style="background-color: #e8f4fc; flex: 1;">
+        <div class="top-row px-4" style="background-color: #d6ebf7; border-bottom: 1px solid #b8d4e8;">
+            <span class="text-muted small me-auto d-none d-md-inline">Агрегатор новостей на Blazor Server</span>
+            <a href="https://learn.microsoft.com/aspnet/core/blazor/" target="_blank" class="text-decoration-none">О Blazor ↗</a>
+        </div>
+
+        <article class="content px-4" style="background-color: #e8f4fc; min-height: calc(100vh - 3.5rem);">
+            @Body
+        </article>
+    </main>
+</div>
+
+<div id="blazor-error-ui">
+    Произошла ошибка.
+    <a href="" class="reload">Перезагрузить</a>
+    <a class="dismiss">🗙</a>
+</div>

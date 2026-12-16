@@ -1,0 +1,118 @@
+@page "/article/{Id:int}"
+@rendermode InteractiveServer
+@inject INewsService NewsService
+@inject NavigationManager Navigation
+
+<PageTitle>@(article?.Title ?? "Статья")</PageTitle>
+
+@if (isLoading)
+{
+    <div class="text-center py-5">
+        <div class="spinner-border text-primary" role="status"></div>
+    </div>
+}
+else if (article == null)
+{
+    <div class="alert alert-warning border-0 shadow-sm">
+        Статья не найдена.
+        <a href="/" class="alert-link">Вернуться к ленте</a>
+    </div>
+}
+else
+{
+    <div class="mb-3">
+        <a href="/" class="btn btn-outline-secondary btn-sm">← Назад к ленте</a>
+    </div>
+
+    <article class="article-detail card shadow border-0 overflow-hidden">
+        @if (!string.IsNullOrEmpty(article.ImageUrl))
+        {
+            <div class="article-hero" style="background-image: url('@article.ImageUrl')"></div>
+        }
+
+        <div class="card-body p-4 p-md-5">
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <span class="badge @article.Category?.ColorClass">
+                    @article.Category?.Icon @article.Category?.Name
+                </span>
+                <span class="badge bg-light text-dark border">@article.Source?.Name</span>
+                @if (article.IsFeatured)
+                {
+                    <span class="badge bg-warning text-dark">★ Главное</span>
+                }
+            </div>
+
+            <h1 class="article-title mb-3">@article.Title</h1>
+
+            <div class="article-meta text-muted mb-4 d-flex flex-wrap gap-3 align-items-center">
+                @if (!string.IsNullOrEmpty(article.Author))
+                {
+                    <span>✍️ @article.Author</span>
+                }
+                <span>📅 @article.PublishedDate.ToString("dd MMMM yyyy, HH:mm")</span>
+                <span>⏱ @article.ReadingTimeMinutes мин чтения</span>
+                <span>👁 @article.Views просмотров</span>
+                <button class="btn btn-sm @(isFavorite ? "btn-danger" : "btn-outline-danger") ms-auto"
+                        @onclick="ToggleFavorite">
+                    @(isFavorite ? "♥ В избранном" : "♡ В избранное")
+                </button>
+            </div>
+
+            <p class="lead article-summary">@article.Summary</p>
+            <hr class="my-4" />
+            <div class="article-content">
+                @foreach (var paragraph in (article.Content ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    <p>@paragraph</p>
+                }
+            </div>
+        </div>
+    </article>
+
+    @if (related.Any())
+    {
+        <section class="mt-5">
+            <h3 class="section-title mb-3">
+                <span class="section-icon">🔗</span> Похожие материалы
+            </h3>
+            <div class="row row-cols-1 row-cols-md-3 g-3">
+                @foreach (var rel in related)
+                {
+                    <NewsCard Article="rel" />
+                }
+            </div>
+        </section>
+    }
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private const string DemoUserId = "demo-user";
+
+    private Article? article;
+    private List<Article> related = [];
+    private bool isLoading = true;
+    private bool isFavorite;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        isLoading = true;
+        article = await NewsService.GetArticleByIdAsync(Id);
+        if (article != null)
+        {
+            await NewsService.IncrementViewsAsync(Id);
+            article.Views++; // локально обновим
+            related = (await NewsService.GetRelatedArticlesAsync(Id)).ToList();
+            isFavorite = await NewsService.IsFavoriteAsync(DemoUserId, Id);
+        }
+        isLoading = false;
+    }
+
+    private async Task ToggleFavorite()
+    {
+        await NewsService.ToggleFavoriteAsync(DemoUserId, Id);
+        isFavorite = !isFavorite;
+    }
+}

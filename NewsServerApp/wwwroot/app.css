@@ -1,0 +1,286 @@
+:root {
+    --primary: #2b6cb0;
+    --primary-dark: #1a365d;
+    --accent: #ed8936;
+    --surface: #e8f4fc;
+    --card-radius: 12px;
+}
+
+html, body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background-color: #e8f4fc !important;
+}
+
+body, .page, main, article.content {
+    background-color: #e8f4fc !important;
+}
+
+a, .btn-link {
+    color: var(--primary);
+}
+
+.btn-primary {
+    color: #fff;
+    background-color: var(--primary);
+    border-color: var(--primary);
+}
+
+.btn-primary:hover {
+    background-color: var(--primary-dark);
+    border-color: var(--primary-dark);
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+.content {
+    padding-top: 1.1rem;
+}
+
+h1:focus {
+    outline: none;
+}
+
+.valid.modified:not([type=checkbox]) {
+    outline: 1px solid #26b050;
+}
+
+.invalid {
+    outline: 1px solid red;
+}
+
+.validation-message {
+    color: red;
+}
+
+/* ===== Headings ===== */
+.page-heading {
+    font-weight: 700;
+    color: var(--primary-dark);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.heading-icon, .section-icon {
+    font-size: 1.2em;
+}
+
+.section-title {
+    font-weight: 600;
+    color: var(--primary-dark);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+/* ===== Category badges — крупные ===== */
+.badge {
+    font-size: 1.05rem !important;
+    font-weight: 600 !important;
+    padding: 0.55em 1.15em !important;
+    border-radius: 999px !important;
+    letter-spacing: 0.02em;
+    line-height: 1.35;
+}
+
+.news-card .badge,
+.featured-body .badge,
+.article-detail .badge {
+    font-size: 1.05rem !important;
+    padding: 0.55em 1.15em !important;
+}
+
+/* ===== News cards ===== */
+.news-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border-radius: var(--card-radius) !important;
+    background: #fff;
+}
+
+.news-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 0.75rem 1.5rem rgba(26, 54, 93, 0.12) !important;
+}
+
+.card-img-wrapper {
+    position: relative;
+    overflow: hidden;
+    height: 160px;
+}
+
+.card-img-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.news-card:hover .card-img-wrapper img {
+    transform: scale(1.05);
+}
+
+.featured-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: linear-gradient(135deg, #ed8936, #dd6b20);
+    color: white;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.3rem 0.7rem;
+    border-radius: 20px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+
+.favorite-btn {
+    font-size: 1.1rem;
+    line-height: 1;
+    padding: 0.2rem 0.5rem;
+    border-radius: 50%;
+    width: 2rem;
+    height: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ===== Featured section ===== */
+.featured-section {
+    background: #d6ebf7;
+    border-radius: var(--card-radius);
+    padding: 1.25rem;
+}
+
+.featured-card {
+    display: block;
+    border-radius: var(--card-radius);
+    overflow: hidden;
+    position: relative;
+    height: 220px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    background: linear-gradient(135deg, #1a365d 0%, #2b6cb0 100%);
+}
+
+.featured-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+.featured-img {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    transition: transform 0.4s ease;
+}
+
+.featured-card:hover .featured-img {
+    transform: scale(1.06);
+}
+
+.featured-img::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(26,54,93,0.92) 0%, rgba(26,54,93,0.3) 60%, transparent 100%);
+}
+
+.featured-body {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 1rem 1.15rem;
+    z-index: 1;
+}
+
+/* ===== Article detail ===== */
+.article-hero {
+    height: 280px;
+    background-size: cover;
+    background-position: center;
+    background-color: #1a365d;
+}
+
+.article-title {
+    font-weight: 700;
+    color: var(--primary-dark);
+    line-height: 1.3;
+}
+
+.article-summary {
+    color: #4a5568;
+    font-size: 1.15rem;
+}
+
+.article-content {
+    line-height: 1.8;
+    font-size: 1.08rem;
+    color: #2d3748;
+}
+
+.article-content p {
+    margin-bottom: 1.1rem;
+}
+
+.article-meta {
+    font-size: 0.9rem;
+}
+
+/* ===== Filters ===== */
+.filters {
+    background: #fff;
+    border-radius: var(--card-radius) !important;
+}
+
+.form-label {
+    font-weight: 500;
+    margin-bottom: 0.25rem;
+}
+
+/* ===== Preferences ===== */
+.category-item {
+    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    margin: 0;
+    background: #fff;
+}
+
+.category-item:hover {
+    border-color: var(--primary) !important;
+    box-shadow: 0 2px 8px rgba(43, 108, 176, 0.1);
+}
+
+.category-item.selected-cat {
+    background: linear-gradient(135deg, #ebf4ff 0%, #e6f0fa 100%);
+    border-color: var(--primary) !important;
+}
+
+.category-item .form-check-input {
+    width: 2.5em;
+    height: 1.25em;
+    margin-top: 0;
+    cursor: pointer;
+}
+
+/* ===== Empty state ===== */
+.empty-state .empty-icon {
+    font-size: 3rem;
+}
+
+/* ===== Brand ===== */
+.brand-icon {
+    margin-right: 0.25rem;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+    .article-hero {
+        height: 180px;
+    }
+    .featured-card {
+        height: 180px;
+    }
+}
